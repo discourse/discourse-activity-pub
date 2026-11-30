@@ -7,32 +7,94 @@
 sv:
   admin_js:
     admin:
+      site_settings:
+        categories:
+          discourse_activity_pub: "Discourse ActivityPub"
       discourse_activity_pub:
+        label: ActivityPub
         actor:
+          add:
+            category:
+              title: Lägg till ActivityPub-aktör för kategori
+              label: Lägg till kategoriaktör
+            tag:
+              title: Lägg till ActivityPub-aktör för tagg
+              label: Lägg till taggaktör
+          save:
+            title: Spara ActivityPub-aktör
+            label: Spara aktör
           delete:
+            title: Ta bort ActivityPub-aktör
+            label: Ta bort aktör
+            failed: Inte borttagen
             confirm:
               title: "Är du säker på att du vill radera %{actor}?"
+              message: |
+                <ul>
+                <li>%{actor} blir inte längre tillgänglig i Fediverse.</li>
+                <li>Objektet %{model} (%{model_type}) tas inte bort.</li>
+                <li>Du kan återställa borttagna aktörer.</li>
+                </ul>
           restore:
+            title: Återställ ActivityPub-aktör
             label: Återställ
+          destroy:
+            title: Radera ActivityPub-aktör permanent
+            label: Radera permanent
+            confirm:
+              title: Är du säker på att du vill radera %{actor} permanent?
+              message: |
+                <ul>
+                <li>%{actor} raderas permanent.</li>
+                <li>Objektet %{model} (%{model_type}) raderas inte.</li>
+                <li>Raderade aktörer går inte att återställa.</li>
+                </ul>
           edit:
+            title: Redigera ActivityPub-aktör
             label: Redigera
           deleted:
+            title: ActivityPub-aktör borttagen
             label: Raderade
           enabled:
+            title: ActivityPub-aktören är aktiverad
             label: Aktiverad
           disabled:
+            title: ActivityPub-aktören är inaktiverad
             label: Inaktiverad
+          site_setting:
+            title: Webbplatsinställningar
+            activity_pub_enabled:
+              label: Insticksmodulen är aktiverad
+              title: Webbplatsinställningen ActivityPub aktiverad styr om insticksmodulen är aktiverad.
+              description: Inkommande aktiviteter riktade till aktiverade aktörer behandlas.
+            login_required:
+              label: Inloggning krävs
+              title: Webbplatsinställningen för obligatorisk inloggning kräver att användarna loggar in.
+              description: Endast utgående följförfrågningar och egenskaper för aktiverade aktörer publiceras.
           username: Användarnamn
+          username_description: "%{min_length} till %{max_length} bokstäver, siffror, bindestreck eller understreck."
           name: Namn
+          name_description: Används som visningsnamn på vissa tjänster.
           default_visibility: Synlighet
+          default_visibility_description: Alla inlägg publiceras via ActivityPub med den här synligheten.
+          post_object_type: Typ av inläggsobjekt
+          post_object_type_description: Använd Note för kort innehåll (t.ex. Mastodon) och Article för långt innehåll.
+          publication_type: Publiceringstyp
+          publication_type_description: First Post publicerar det första inlägget i varje ämne. Full Topic publicerar alla inlägg och hämtar svar.
           table:
+            actor: Aktör
+            model: Modell
             auth_type: Typ
             status: Status
             actions: Åtgärder
           category:
             label: Kategorier
+            title: Kategoriaktörer
+            none: Välj en kategori
           tag:
             label: Taggar
+            title: Taggaktörer
+            none: Välj en tagg
             filter: filtrera taggar
         log:
           label: Loggar
@@ -41,37 +103,254 @@ sv:
           level: Nivå
           message: Meddelande
           json:
+            label: JSON
+            title: Aktivitetens JSON
+            show:
+              label: JSON
+              title: Visa aktivitetens JSON
             copy:
               label: Kopiera
+              title: Kopiera JSON till urklipp.
               success: Kopierad!
+            logged_at: Loggat %{logged_at}
   js:
     discourse_activity_pub:
       about:
+        navigation:
+          label: Federering
+          title: Utforska den här gemenskapens ActivityPub-federering
+        title: Federering
+        description: De här kategorierna och taggarna har stöd för ActivityPub-federering. Om du använder Mastodon eller andra ActivityPub-plattformar kan du följa dem och se deras ämnen och inlägg i ditt flöde.
         categories: Kategorier
         tags: Taggar
+        actor:
+          follower_count:
+            one: "%{count} följare"
+            other: "%{count} följare"
       status:
+        title:
+          publishing_disabled: Publicering med ActivityPub är avstängd av webbplatsinställningen för obligatorisk inloggning. Inkommande aktiviteter och utgående följförfrågningar är aktiverade.
+          plugin_disabled: ActivityPub-insticksmodulen är inaktiverad
+          category_read_restricted: ActivityPub fungerar inte med privata kategorier
+          model_disabled: ActivityPub är inaktiverat för objekt av typen %{model_type}
+          model_not_ready: ActivityPub är inte klart för objekt av typen %{model_type}
+          model_not_active: ActivityPub är inte aktivt för objekt av typen %{model_type}
+          model_active:
+            first_post:
+              one: Det första inlägget i ett nytt ämne publiceras %{delay_minutes} minut efter att inlägget skapades
+              other: Det första inlägget i ett nytt ämne publiceras %{delay_minutes} minuter efter att inlägget skapades
         label:
           active: Aktiv
+          not_active: Inte aktiv
+          publishing_disabled: Publicering avstängd
+      discovery:
+        label: Federering
+        description: Federering för %{model_name}
+        followers: Följare
+        follows: Följer
+      banner:
+        text: Följ %{model_name} från valfri tjänst med stöd för federering
+        responsive_text: Federerad
+        public_full_topic: Alla inlägg i varje ämne publiceras offentligt via ActivityPub.
+        public_first_post: Det första inlägget i varje ämne publiceras offentligt via ActivityPub.
+        followers_only_full_topic: Alla inlägg i varje ämne publiceras endast till ActivityPub-följare.
+        followers_only_first_post: Det första inlägget i varje ämne publiceras endast till ActivityPub-följare.
+      handle:
+        label: På andra ActivityPub-tjänster
+        description: Använd det här namnet för att hitta och följa kategorin.
       follow:
+        label: Följ
+        title: Följ %{actor} via ActivityPub
         domain:
+          label: Mastodon
           placeholder: domän
+          btn_label: Följ
+          btn_title: Följ på den här Mastodon-domänen
+          description: domänen för ditt Mastodon-konto
+          verifying: verifierar domänen...
+          invalid: inte en giltig Mastodon-domän
+      actor_follow:
+        label: Ny följning
+        title: Ny följning för %{actor} via ActivityPub
+        find:
+          label: Hitta en aktör att följa
+          btn_label: Sök
+          btn_title: Sök efter namnet
+          description: "t.ex. @announcements@meta.discourse.org"
+          validating: kontrollerar namnet...
+          invalid: ogiltigt namn
+          finding: söker efter aktören...
+          not_found: 'kunde inte hitta "%{handle}"'
+        follow:
+          label: Följ
+          title: 'Låt %{actor} följa "%{follow_actor}"'
+        following:
+          label: Följer
+          title: '%{actor} följer %{follow_actor}'
+        follow_requested:
+          label: Följförfrågan skickad
+          title: '%{actor} har skickat en följförfrågan till %{follow_actor}'
+      actor_unfollow:
+        label: Sluta följa
+        title: Sluta följa som %{actor} via ActivityPub
+        modal_title: Bekräfta att du vill sluta följa
+        confirm: Vill du att %{actor} ska sluta följa %{followed_actor}?
       actor_reject:
         label: Avvisa
+        title: Avvisa följförfrågan till %{actor} via ActivityPub
+        modal_title: Bekräfta avvisning av följförfrågan
+        confirm: Vill du avvisa följförfrågan från %{follower} till %{actor}?
       follow_table:
+        actor: Aktör
         user: Användare
+        followed_at: Följdatum
         follow_pending: väntande
         actions: Åtgärder
       visibility:
         label:
+          private: Endast följare
           public: Publikt
+        description:
+          private: "%{object_type} adresseras till följare."
+          public: "%{object_type} adresseras offentligt."
+      object_type:
+        label:
+          note: Note
+          article: Article
+          collection: Collection
+          ordered_collection: Ordered Collection
+        description:
+          note: Passar bäst för mikrobloggtjänster (t.ex. Mastodon).
+          article: Passar bäst för plattformar med längre texter (t.ex. Lemmy).
+      publication_type:
+        label:
+          first_post: First Post
+          full_topic: Full Topic
+        description:
+          first_post: Det första inlägget i varje ämne som hör till objektet av typen %{model_type} publiceras via ActivityPub.
+          full_topic: Alla inlägg i alla ämnen som hör till objektet av typen %{model_type} publiceras via ActivityPub, och svar från andra ActivityPub-servrar importeras till Discourse som svar.
+      copy_uri:
+        copied: URI kopierad!
       model:
         actions: Åtgärder
+        group_actors: Gruppaktörer
+        attributes: Attribut
         status: Status
+        menu: ActivityPub-åtgärder...
+    post:
+      discourse_activity_pub:
+        title: "ActivityPub för inlägg #%{post_number}"
+        status:
+          published: "Publicerades via ActivityPub: %{datetime}."
+          scheduled: "Ska publiceras via ActivityPub: %{datetime}."
+          scheduled_past: "Skulle ha publicerats via ActivityPub: %{datetime}."
+          deleted: "Togs bort via ActivityPub: %{datetime}."
+          updated: "Uppdaterades via ActivityPub: %{datetime}."
+          published_remote: "Publicerades via ActivityPub av %{actor}: %{datetime}."
+          not_published: "Har inte publicerats via ActivityPub."
+          delivered: "Levererades via ActivityPub: %{datetime}."
+        info_status:
+          published: "Inlägget publicerades: %{datetime}."
+          scheduled: "Inlägget ska publiceras: %{datetime}."
+          scheduled_past: "Inlägget skulle ha publicerats: %{datetime}."
+          deleted: "Inlägget togs bort: %{datetime}."
+          updated: "Inlägget uppdaterades: %{datetime}."
+          published_remote: "Publicerades: %{datetime}."
+          not_published: "Inlägget har inte publicerats."
+          delivered: "Inlägget levererades: %{datetime}."
+        actions:
+          publish:
+            label: "Publicera inlägg #%{post_number}"
+            description:
+              followers: "Publicera inlägg #%{post_number} och leverera det till gruppaktörernas följare."
+              no_followers: "Publicera inlägg #%{post_number} utan att leverera det. Gruppaktörerna har inga följare."
+              topic_not_published: "Publicering är inaktiverad för inlägg #%{post_number}. Ämne #%{topic_id} har inte publicerats."
+              post_is_scheduled: "Publicering är inaktiverad för inlägg #%{post_number}. Inlägg #%{post_number} är schemalagt för publicering."
+          deliver:
+            label: "Leverera inlägg #%{post_number}"
+            description:
+              followers: "Leverera inlägg #%{post_number} till gruppaktörernas följare."
+              no_followers: "Leverans är inaktiverad för inlägg #%{post_number}. Gruppaktörerna har inga följare."
+              topic_not_delivered: "Leverans är inaktiverad för inlägg #%{post_number}. Ämne #%{topic_id} har inte levererats."
+              delivered: "Inlägg #%{post_number} levererades just till gruppaktörernas följare."
+          schedule:
+            label: "Schemalägg inlägg #%{post_number}"
+            description:
+              followers:
+                one: "Publicera inlägg #%{post_number} och leverera det till gruppaktörernas följare om %{minutes} minut."
+                other: "Publicera inlägg #%{post_number} och leverera det till gruppaktörernas följare om %{minutes} minuter."
+              no_followers: "Schemaläggning är inaktiverad för inlägg #%{post_number}. Gruppaktörerna har inga följare."
+          unschedule:
+            label: "Avbryt schemaläggning av inlägg #%{post_number}"
+            description: "Avbryt publiceringen av inlägg #%{post_number}."
+    topic:
+      discourse_activity_pub:
+        title: "ActivityPub för ämne #%{topic_id}"
+        status:
+          scheduled: 'Ämnet ska publiceras via ActivityPub: %{datetime}.'
+          scheduled_past: 'Ämnet skulle ha publicerats via ActivityPub: %{datetime}.'
+          published: 'Ämnet publicerades via ActivityPub: %{datetime}.'
+          published_remote: 'Ämnet publicerades via ActivityPub av %{actor}: %{datetime}.'
+          deleted: 'Ämnet togs bort via ActivityPub: %{datetime}.'
+          not_published: Ämnet har inte publicerats via ActivityPub.
+        info_status:
+          scheduled: "Ämnet ska publiceras: %{datetime}."
+          scheduled_past: "Ämnet skulle ha publicerats: %{datetime}."
+          published: "Ämnet publicerades: %{datetime}."
+          published_remote: "Ämnet publicerades: %{datetime}."
+          deleted: "Ämnet togs bort: %{datetime}."
+          not_published: "Ämnet har inte publicerats."
+        posts_status:
+          label: Inläggsstatus
+          published: Alla inlägg i ämnet har publicerats.
+          some_published:
+            one: "%{count} av %{total} inlägg i det här ämnet har publicerats."
+            other: "%{count} av %{total} inlägg i det här ämnet har publicerats."
+          none_published: Inga inlägg i ämnet har publicerats.
+          scheduled: Ämnet är schemalagt för publicering.
+        actions:
+          label: Ämnesåtgärder
+        actors:
+          label: Ämnesaktörer
+        publish:
+          label: Publicera alla inlägg
+          description:
+            unpublished:
+              one: "Publicera %{count} opublicerat inlägg i ämne #%{topic_id}. Inlägget levereras inte till gruppaktörernas följare."
+              other: "Publicera %{count} opublicerade inlägg i ämne #%{topic_id}. Inläggen levereras inte till gruppaktörernas följare."
+            published: "Publicering av alla inlägg är inaktiverad. Alla inlägg i ämnet #%{topic_id} har redan publicerats."
+            scheduled: "Publicering av alla inlägg är inaktiverad. Ämnet #%{topic_id} är schemalagt för publicering."
     user:
       discourse_activity_pub:
+        title: ActivityPub
+        actors:
+          title: Länkade aktörer
+          description: Inlägg som är kopplade till en länkad aktör tillskrivs ditt konto.
+        actor: Aktör
         auth_type: Typ
         actions: Åtgärder
+        authorize:
+          auth_type:
+            none:
+              label: Välj en typ...
+              placeholder: "ange en domän"
+            mastodon:
+              title: Mastodon
+              placeholder: t.ex. mastodon.social
+        clear_domain_button:
+          title: Rensa den verifierade domänen.
+        verify_domain_button:
+          label: Verifiera
+          title: Verifiera att domänen stöds.
         authorize_button:
           label: Godkänn
+          title: Auktorisera en aktör på domänen.
+        authorize_error:
+          title: Auktoriseringen misslyckades
+        authorizations:
+          title: Länkade aktörer
+        authorization:
+          confirm_remove: Är du säker på att du vill ta bort länken till %{handle}?
         remove_authorization_button:
+          title: Ta bort länk
           label: Ta bort

@@ -25,6 +25,7 @@ sv:
         discourse_activity_pub_client:
           attributes:
             credentials:
+              required: "krävs"
               invalid: "är inte giltig"
         discourse_activity_pub_attachment:
           attributes:
@@ -34,13 +35,257 @@ sv:
           attributes:
             model_type:
               invalid: "är inte giltig"
+  post:
+    discourse_activity_pub:
+      error:
+        edit_after_publication: Det går inte att redigera en ActivityPub Note efter publicering.
   discourse_activity_pub:
+    not_enabled: "ActivityPub är inte aktiverat"
+    request:
+      error:
+        json_not_valid: "Ogiltig JSON-LD"
+        not_found: "Inget objekt hittades"
+        not_available: "ActivityPub är inte tillgängligt för den här modellen"
+        bad_request: "Felaktig begäran"
+        not_authorized: "Obehörig begäran"
+        forbidden: "Åtkomst nekad"
+        not_signed: "Begäran saknar signatur"
+        missing_signature_params: "Begärandesignaturen är inte kompatibel. Parametrarna keyId och signature krävs"
+        unsupported_signature_algorithm: "Signaturalgoritmen stöds inte (endast rsa-sha256 och hs2019 stöds)"
+        stale_request: "Begärans datum ligger utanför det tillåtna tidsintervallet"
+        invalid_signature_key: "Ogiltig signeringsnyckel"
+        actor_not_found_for_key: "Ingen aktör hittades för nyckeln %{key_id}"
+        signature_verification_failed: "Verifiering av %{id} misslyckades med rsa-sha256 (RSASSA-PKCS1-v1_5 with SHA-256)"
+        signature_parse_failed: "Det gick inte att tolka signaturen"
+        date_must_be_signed: "Headern Date eller pseudo-headern (created) måste signeras"
+        digest_must_be_signed: "Headern Digest eller pseudo-headern (request-target) måste signeras"
+        host_must_be_signed: "Headern Host måste signeras vid en GET-begäran"
+        digest_must_be_signed_on_post: "Headern Digest måste signeras vid en POST-begäran"
+        digest_header_missing: "Headern Digest saknas"
+        invalid_digest_header_algorithm: "Headern Digest kräver SHA-256. Erbjudna algoritmer: %{algorithms}"
+        invalid_digest_base64: "Ogiltigt Digest-värde. Det angivna värdet är inte en giltig base64-sträng. Angiven kontrollsumma: %{digest}"
+        invalid_digest_sha256: "Ogiltigt Digest-värde. Det angivna värdet är inte en SHA-256-kontrollsumma. Angiven kontrollsumma: %{digest}"
+        invalid_digest: "Ogiltigt Digest-värde. Beräknad SHA-256-kontrollsumma: %{computed}; angivet värde: %{digest}"
+        invalid_signature_pseudo_header: "Ogiltig Signature-pseudo-header (%{header})"
+        invalid_date_header: "Ogiltig Date-header: %{reason}"
+        request_to_failed: "Begäran %{method} till %{uri} misslyckades: %{message}"
+        request_from_failed: "Mottagen begäran %{method} till %{uri} misslyckades: %{status} %{message}"
     process:
       warning:
+        failed_to_process: "Det gick inte att behandla %{object_id}"
+        cant_resolve_actor: "Kunde inte hämta aktörens uppgifter"
+        cant_resolve_object: "Kunde inte hämta objektet"
+        object_not_supported: "Objekttypen stöds inte"
+        cant_create_actor: "Kunde inte skapa aktör"
+        cant_find_object: "Kunde inte hitta objekt"
+        object_not_ready: "Objektet är inte klart"
+        activity_already_processed: "Aktiviteten har redan behandlats"
+        activity_not_supported: "Aktiviteten stöds inte för aktören och objektet"
+        invalid_create_actor: "Aktören får inte skapa inlägg"
+        cannot_reply_to_deleted_post: "Det går inte att skapa ett objekt som svar på ett borttaget inlägg"
+        undo_actor_must_match_object_actor: "Undo-aktören måste överensstämma med Object-aktören"
+        activity_host_must_match_object_host: "Activity-värden måste matcha Object-värden"
+        signed_actor_must_match_activity_actor: "Den signerande aktören måste överensstämma med aktivitetens aktör"
+        attributed_to_must_match_actor: "Objektets upphovsangivelse måste överensstämma med aktivitetens aktör"
+        attributed_to_cannot_be_local_actor: "Objektets upphovsangivelse får inte avse en lokal aktör"
+        actor_must_own_object: "Aktivitetens aktör måste äga objektet"
+        cant_find_post: "Kan inte hitta inlägg"
         post_is_deleted: "Inlägg raderas"
+        full_topic_not_enabled: "Full Topic är inte aktiverat"
+        announce_not_publicly_addressed: "Announce-aktiviteten är inte offentligt adresserad."
+        actor_does_not_accept_new_topics: "Aktören tar inte emot nya ämnen."
+        only_followed_actors_create_new_topics: "Endast aktörer som följs kan skapa nya ämnen."
+        actor_already_following: "Aktören följer redan det objektet"
+        invalid_collection_item: "Ogiltigt element"
+        cannot_resolve_context: "Kan inte hämta objektets kontext"
+        cant_resolve_collection: "Det går inte att slå upp Collection"
+        actor_cannot_be_deleted: "Aktören kan inte tas bort"
+      error:
+        failed_to_create_user: "Det gick inte att skapa användaren för %{actor_id}"
+        failed_to_create_post: "Det gick inte att skapa inlägget för %{object_id}"
+        failed_to_respond_to_follow: "Det gick inte att svara på Follow: %{activity_id}"
+        failed_to_save_activity: "Det gick inte att spara aktiviteten: %{activity_id}"
+        failed_to_save_object: "Det gick inte att spara objektet: %{object_id}"
+        failed_to_save_actor: "Det gick inte att spara aktören: %{actor_id}"
+        failed_to_save_collection: "Det gick inte att spara samlingen: %{collection_id}"
+      info:
+        shared_inbox: "delad inkorg"
+        received_json: "JSON togs emot på %{delivered_to}"
+        processing_json: "Bearbetar JSON som levererats till %{delivered_to}"
+    webfinger:
+      error:
+        resource_not_supported: "Resursen stöds inte"
+        resource_not_found: "Resursen hittades inte"
     category:
       error:
         category_not_found: "Kategorin hittades inte"
+    post:
+      error:
+        post_not_found: "Inlägget hittades inte"
+        cant_deliver_post: "Det går inte att leverera inlägget"
+        cant_publish_post: "Det går inte att publicera inlägget"
+        cant_schedule_post: "Det går inte att schemalägga inlägget"
+        cant_unschedule_post: "Det går inte att ta bort inläggets schemaläggning"
+        not_first_post: "Inlägget är inte ämnets första inlägg"
+        failed_to_create: "Det gick inte att skapa inlägget för %{object_id}: %{message}"
+      deleted: "En Delete-aktivitet togs emot för %{object_type} som hör till inlägget."
     topic:
       error:
         topic_not_found: "Ämnet hittades inte"
+        cant_publish_topic: "Det går inte att publicera ämnet"
+    user:
+      error:
+        failed_to_create: "Det gick inte att skapa användaren för %{actor_id}: %{message}"
+      destroyed: "Användaren raderades av en ActivityPub Delete-aktivitet: %{username}"
+    object:
+      note:
+        link_to_forum: Diskutera det här i vårt forum.
+    actor:
+      followers:
+        summary: "Följare till %{actor}"
+      outbox:
+        summary: "Aktiviteter från %{actor}"
+      error:
+        actor_not_found: "Aktören hittades inte"
+        invalid_model: "Ogiltig modell"
+        model_not_found: "Modellen hittades inte"
+        target_actor_not_found: "Målaktören hittades inte"
+        not_following_target_actor: "Aktören följer inte målaktören"
+        cant_follow_target_actor: "Aktören kan inte följa målaktören"
+        username_required: Det krävs ett ActivityPub-användarnamn för att skapa en aktör.
+        full_topic_must_be_public: "Publicering av hela ämnet kräver offentlig synlighet."
+        user_not_authorized: "Användaren saknar behörighet"
+        not_following_actor: "Målaktören följer inte aktören"
+        actor_cant_be_restored: "Aktören kan inte återställas"
+      warning:
+        cant_create_model_for_actor_type: "Det går inte att skapa en modell för %{actor_type} %{actor_id}"
+        cant_create_user_for_local_actor: "Det går inte att skapa en användare för den lokala aktören %{actor_id}"
+        cant_create_user_for_unauthenticated_linked_actor: "Det går inte att skapa en användare för den länkade aktör %{actor_id} som inte har autentiserats"
+        cant_create_actor_for_model_type: "Det går inte att skapa en aktör för %{model_type} %{model_id}"
+        not_allowed_to_create_actor_for_model: "Det är inte tillåtet att skapa en aktör för %{model_id}"
+        no_options: "Inga alternativ skickades till ActorHandler"
+        invalid_username: "Användarnamnet måste vara %{min_length}–%{max_length} tecken långt och får bara innehålla bokstäver, siffror, bindestreck eller understreck."
+        username_taken: "Det användarnamnet används redan på den här servern."
+    auth:
+      error:
+        not_enabled: "Auktorisering är inte aktiverad"
+        invalid_domain: "Ogiltig ActivityPub-domän"
+        invalid_auth_redirect: "Ogiltig omdirigering för auktorisering"
+        invalid_redirect_params: "Ogiltiga parametrar för omdirigering"
+        authorization_required: "Auktoriseringsposten krävs"
+        session_expired: "Auktoriseringssessionen har löpt ut"
+        failed_to_authorize: "Auktoriseringen misslyckades"
+        failed_to_get_actor: "Det gick inte att hämta aktören"
+        failed_to_create_client: "Det gick inte att skapa klienten"
+        failed_to_verify_client: "Det gick inte att verifiera klienten. Försök verifiera den igen."
+        failed_to_get_token: "Det gick inte att hämta token"
+        failed_to_decrypt_payload: "Det gick inte att dekryptera nyttolasten"
+        failed_to_verify_nonce: "Det gick inte att verifiera nonce-värdet"
+    deliver:
+      warning:
+        failed_to_schedule: "%{actor_id} kunde inte schemalägga %{object_id} för leverans: %{reason}"
+        failed_to_deliver: "%{from_actor} kunde inte leverera till %{send_to}"
+      info:
+        successfully_delivered: "%{from_actor} levererade till %{send_to}"
+    bulk:
+      process:
+        warning:
+          did_not_start: "%{actor} kunde inte behandla utkorgen för %{target_actor}"
+          actors_not_ready: "Aktörerna är inte klara"
+          not_following_target: "%{actor} följer inte %{target_actor}"
+          outbox_response_invalid: "utkorgen för %{target_actor} returnerade ett ogiltigt svar"
+        info:
+          started: "%{actor} började behandla aktiviteterna från %{target_actor}."
+          finished: "%{actor} har behandlat klart aktiviteterna från %{target_actor}."
+          created_actors:
+            one: "Skapade %{count} aktör."
+            other: "Skapade %{count} aktörer."
+          updated_actors:
+            one: "Uppdaterade %{count} aktör."
+            other: "Uppdaterade %{count} aktörer."
+          created_objects:
+            one: "Skapade %{count} objekt."
+            other: "Skapade %{count} objekt."
+          updated_objects:
+            one: "Uppdaterade %{count} objekt."
+            other: "Uppdaterade %{count} objekt."
+          created_collections:
+            one: "Skapade %{count} samling."
+            other: "Skapade %{count} samlingar."
+          updated_collections:
+            one: "Uppdaterade %{count} samling."
+            other: "Uppdaterade %{count} samlingar."
+          created_activities:
+            one: "Skapade %{count} aktivitet."
+            other: "Skapade %{count} aktiviteter."
+          updated_activities:
+            one: "Uppdaterade %{count} aktivitet."
+            other: "Uppdaterade %{count} aktiviteter."
+          created_users:
+            one: "Skapade %{count} användare."
+            other: "Skapade %{count} användare."
+          updated_users:
+            one: "Uppdaterade %{count} användare."
+            other: "Uppdaterade %{count} användare."
+          created_topics:
+            one: "Skapade %{count} ämne."
+            other: "Skapade %{count} ämnen."
+          updated_topics:
+            one: "Uppdaterade %{count} ämne."
+            other: "Uppdaterade %{count} ämnen."
+          created_replies:
+            one: "Skapade %{count} svar."
+            other: "Skapade %{count} svar."
+          updated_replies:
+            one: "Uppdaterade %{count} svar."
+            other: "Uppdaterade %{count} svar."
+      publish:
+        warning:
+          publish_did_not_start: "Det gick inte att masspublicera aktiviteterna för %{target}"
+          actor_not_found: "Aktören hittades inte"
+          actor_not_ready: "Aktören är inte klar"
+          actor_model_not_supported: "Aktörsmodellen stöds inte"
+        info:
+          started: "Började publicera aktiviteterna för %{target}."
+          finished: "Publiceringen av aktiviteterna för %{target} har slutförts."
+          created_actors:
+            one: "Skapade %{count} aktör."
+            other: "Skapade %{count} aktörer."
+          updated_actors:
+            one: "Uppdaterade %{count} aktör."
+            other: "Uppdaterade %{count} aktörer."
+          created_objects:
+            one: "Skapade %{count} objekt."
+            other: "Skapade %{count} objekt."
+          updated_objects:
+            one: "Uppdaterade %{count} objekt."
+            other: "Uppdaterade %{count} objekt."
+          created_collections:
+            one: "Skapade %{count} samling."
+            other: "Skapade %{count} samlingar."
+          updated_collections:
+            one: "Uppdaterade %{count} samling."
+            other: "Uppdaterade %{count} samlingar."
+          created_activities:
+            one: "Skapade %{count} aktivitet."
+            other: "Skapade %{count} aktiviteter."
+          updated_activities:
+            one: "Uppdaterade %{count} aktivitet."
+            other: "Uppdaterade %{count} aktiviteter."
+  site_settings:
+    activity_pub_enabled: "Aktivera ActivityPub-insticksmodul"
+    activity_pub_rate_limit_post_to_inbox_per_minute: "Antal POST-begäranden som får skickas till en aktörs inkorg per minut."
+    activity_pub_rate_limit_get_objects_per_minute: "Antal GET-begäranden som får göras för ActivityPub-objekt per minut."
+    activity_pub_note_excerpt_maxlength: "Maximal längd på inläggsutdrag i ActivityPub Note-objekt (0 = obegränsat)."
+    activity_pub_note_link_to_forum: "Inkludera en länk till det här forumet i ActivityPub Notes."
+    activity_pub_require_signed_requests: "Kräv att ActivityPub-begäranden signeras med HTTP-signaturer."
+    activity_pub_allowed_request_origins: "Lista över domäner som får skicka ActivityPub-begäranden."
+    activity_pub_blocked_request_origins: "Lista över domäner som inte får skicka ActivityPub-begäranden."
+    activity_pub_delivery_delay_minutes: "Antal minuter som leveransen av ActivityPub-aktiviteter ska fördröjas (Delete-aktiviteter levereras direkt)."
+    activity_pub_send_user_agent: "Ange User-Agent-huvudet när ActivityPub-begäranden skickas. När det här alternativet är aktiverat får agenten formatet 'Discourse-ActivityPub/x.y.z (+https://siteurl.com)'."
+    activity_pub_verbose_logging: "Aktivera utförliga ActivityPub-loggar."
+    activity_pub_object_logging: "Skriv ut alla inkommande och utgående ActivityPub-objekt i loggarna (kräver utförlig loggning)."
+    activity_pub_post_status_visibility_groups: "Grupper som kan se status för ActivityPub-inlägg."
+    activity_pub_logs_max_days_old: "Antal dagar som ActivityPub-loggar sparas."
+    errors:
+      signed_requests_required: Signerade begäranden krävs för den här inställningen.
