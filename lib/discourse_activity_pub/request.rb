@@ -15,7 +15,10 @@ module DiscourseActivityPub
     EXPIRES_HEADER = "(expires)"
     SIGNATURE_ALGORITHM = "hs2019"
 
-    attr_accessor :uri, :headers, :body, :expects, :middlewares, :allowed_errors
+    class UnexpectedResponseError < StandardError
+    end
+
+    attr_accessor :uri, :headers, :body, :expects, :allowed_errors
     attr_writer :actor
 
     def initialize(actor_id: nil, uri: "", headers: {}, body: nil, allowed_errors: [])
@@ -59,22 +62,19 @@ module DiscourseActivityPub
       request_uri = safe_request_uri
       return unless request_uri
 
-      options = { headers: final_headers(verb) }
-
-      options[:middlewares] = middlewares if middlewares.present?
-      options[:body] = body if body.present?
-      options[:read_timeout] = TIMEOUT
-      options[:write_timeout] = TIMEOUT
-      options[:ssl_verify_peer_host] = uri.host
-
-      response = Excon.send(verb, request_uri.to_s, options)
+      response =
+        Faraday
+          .new(request: { read_timeout: TIMEOUT, write_timeout: TIMEOUT }) do |f|
+            f.adapter FinalDestination::FaradayAdapter
+          end
+          .run_request(verb, request_uri.to_s, body.presence, final_headers(verb))
 
       if expects.present? && expects.exclude?(response.status)
-        raise Excon::Error.new(response.body.to_s[0..200])
+        raise UnexpectedResponseError.new(response.body.to_s[0..200])
       end
 
       response
-    rescue Excon::Error => e
+    rescue Faraday::Error, UnexpectedResponseError => e
       DiscourseActivityPub::Logger.warn(
         I18n.t(
           "discourse_activity_pub.request.error.request_to_failed",
@@ -193,11 +193,7 @@ module DiscourseActivityPub
       resolved_ip = FinalDestination::SSRFDetector.lookup_and_filter_ips(uri.host).first
       return if resolved_ip.blank? || disallowed_ip?(resolved_ip)
 
-      safe_uri = uri.dup
-
-      safe_uri.host = resolved_ip unless Rails.env.test?
-
-      safe_uri
+      uri
     rescue FinalDestination::SSRFDetector::DisallowedIpError,
            FinalDestination::SSRFDetector::LookupFailedError,
            IPAddr::InvalidAddressError,

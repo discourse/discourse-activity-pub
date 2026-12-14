@@ -99,26 +99,26 @@ module DiscourseActivityPub
       uri = DiscourseActivityPub::URI.parse("https://#{domain}/#{path}")
       uri.query = ::URI.encode_www_form(params) if params
 
-      opts = {}
-      opts[:body] = body.to_json if body
-      opts[:headers] = { "Host" => uri.host }
-      opts[:headers]["Content-Type"] = "application/json" if body
+      request_headers = { "Host" => uri.host }
+      request_headers["Content-Type"] = "application/json" if body
       if SiteSetting.activity_pub_send_user_agent
-        opts[:headers][
+        request_headers[
           "User-Agent"
         ] = "Discourse-ActivityPub/#{::Discourse::VERSION::STRING} (+#{::Discourse.base_url})"
       end
-      headers.each { |k, v| opts[:headers][k] = v } if headers
-      opts[:read_timeout] = TIMEOUT
-      opts[:write_timeout] = TIMEOUT
-      opts[:ssl_verify_peer_host] = uri.host
+      headers.each { |k, v| request_headers[k] = v } if headers
 
       request_uri = safe_request_uri(uri)
       return false unless request_uri
 
       begin
-        response = Excon.send(verb, request_uri.to_s, opts)
-      rescue Excon::Error => e
+        response =
+          Faraday
+            .new(request: { read_timeout: TIMEOUT, write_timeout: TIMEOUT }) do |f|
+              f.adapter FinalDestination::FaradayAdapter
+            end
+            .run_request(verb, request_uri.to_s, body&.to_json, request_headers)
+      rescue Faraday::Error => e
         add_error(e.message)
       end
 
@@ -145,12 +145,9 @@ module DiscourseActivityPub
       return unless DiscourseActivityPub::URI.valid_url?(uri)
       return if uri.host.blank?
 
-      resolved_ip = FinalDestination::SSRFDetector.lookup_and_filter_ips(uri.host).first
-      return if resolved_ip.blank?
+      return if FinalDestination::SSRFDetector.lookup_and_filter_ips(uri.host).blank?
 
-      safe_uri = uri.dup
-      safe_uri.host = resolved_ip unless Rails.env.test?
-      safe_uri
+      uri
     rescue FinalDestination::SSRFDetector::DisallowedIpError,
            FinalDestination::SSRFDetector::LookupFailedError,
            IPAddr::InvalidAddressError,

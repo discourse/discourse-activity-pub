@@ -87,25 +87,22 @@ RSpec.describe DiscourseActivityPub::Auth::Mastodon do
   let!(:account_error_body) { { error: "The access token is invalid" } }
 
   def build_response(body: {}, status: 200)
-    Excon::Response.new(body: body.to_json, status: status)
+    { body: body.to_json, status: status }
   end
 
   def expect_request(domain: "", path: "", body: nil, verb: :post, response: nil, headers: nil)
-    opts = {}
-    opts[:body] = body.to_json if body
-    opts[:headers] = { "Host" => domain }
-    opts[:headers]["Content-Type"] = "application/json" if body
+    expected_headers = { "Host" => domain }
+    expected_headers["Content-Type"] = "application/json" if body
     if SiteSetting.activity_pub_send_user_agent
-      opts[:headers][
+      expected_headers[
         "User-Agent"
       ] = "Discourse-ActivityPub/#{Discourse::VERSION::STRING} (+#{Discourse.base_url})"
     end
-    headers.each { |k, v| opts[:headers][k] = v } if headers
-    opts[:read_timeout] = DiscourseActivityPub::Auth::TIMEOUT
-    opts[:write_timeout] = DiscourseActivityPub::Auth::TIMEOUT
-    opts[:ssl_verify_peer_host] = domain
+    headers.each { |k, v| expected_headers[k] = v } if headers
 
-    Excon.expects(:send).with(verb, "https://#{domain}/#{path}", opts).returns(response)
+    expectation = { headers: expected_headers }
+    expectation[:body] = body.to_json if body
+    stub_request(verb, "https://#{domain}/#{path}").with(**expectation).to_return(response)
   end
 
   describe "create_client" do
@@ -115,19 +112,22 @@ RSpec.describe DiscourseActivityPub::Auth::Mastodon do
           .expects(:lookup_and_filter_ips)
           .with("internal.example")
           .raises(FinalDestination::SSRFDetector::DisallowedIpError)
-        Excon.expects(:send).never
 
         expect(DiscourseActivityPub::Auth::Mastodon.create_client("internal.example")).to eq(nil)
+        expect(a_request(:any, %r{\Ahttps://internal\.example/})).not_to have_been_made
       end
     end
 
     it "sends the right request to register a client" do
-      expect_request(
-        domain: domain1,
-        path: DiscourseActivityPub::Auth::Mastodon::APP_PATH,
-        body: app_request_body,
-      )
+      request =
+        expect_request(
+          domain: domain1,
+          path: DiscourseActivityPub::Auth::Mastodon::APP_PATH,
+          body: app_request_body,
+          response: build_response(status: 422),
+        )
       DiscourseActivityPub::Auth::Mastodon.create_client(domain1)
+      expect(request).to have_been_requested.once
     end
 
     context "with a successful client response" do
