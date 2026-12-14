@@ -55,6 +55,25 @@ RSpec.describe DiscourseActivityPub::Request do
     end
   end
 
+  it "sends the query string unchanged" do
+    url = "https://remote.com/u/angus/outbox?page=2&page=1&min_id=5&q=a%20b&flag"
+    stub_request(:get, %r{\Ahttps://remote\.com/u/angus/outbox})
+
+    response = described_class.new(uri: url).perform(:get)
+
+    expect(response.env.url.request_uri).to eq(
+      "/u/angus/outbox?page=2&page=1&min_id=5&q=a%20b&flag",
+    )
+  end
+
+  it "sends a URL without a query string unchanged" do
+    stub_request(:get, "https://remote.com/u/angus")
+
+    response = described_class.new(uri: "https://remote.com/u/angus").perform(:get)
+
+    expect(response.env.url.to_s).to eq("https://remote.com/u/angus")
+  end
+
   describe "#expects" do
     context "with an unsafe destination" do
       it "does not perform the request" do

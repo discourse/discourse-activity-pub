@@ -17,6 +17,16 @@ module DiscourseActivityPub
     class UnexpectedResponseError < StandardError
     end
 
+    module UnchangedQueryEncoder
+      def self.encode(params)
+        params["query"]
+      end
+
+      def self.decode(query)
+        { "query" => query }
+      end
+    end
+
     attr_accessor :uri, :headers, :body, :expects, :allowed_errors
     attr_writer :actor
 
@@ -63,7 +73,9 @@ module DiscourseActivityPub
 
       response =
         Faraday
-          .new { |f| f.adapter FinalDestination::FaradayAdapter }
+          .new(request: { params_encoder: UnchangedQueryEncoder }) do |f|
+            f.adapter FinalDestination::FaradayAdapter
+          end
           .run_request(verb, request_uri.to_s, body.presence, final_headers(verb))
 
       if expects.present? && expects.exclude?(response.status)
