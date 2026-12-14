@@ -8,7 +8,6 @@ module DiscourseActivityPub
     REDIRECT_CODES = [301, 302, 307, 308]
     ALLOWED_ERRORS = [410]
 
-    TIMEOUT = 60
     MAX_REDIRECTS = 3
     REQUEST_TARGET_HEADER = "(request-target)"
     CREATED_HEADER = "(created)"
@@ -64,9 +63,7 @@ module DiscourseActivityPub
 
       response =
         Faraday
-          .new(request: { read_timeout: TIMEOUT, write_timeout: TIMEOUT }) do |f|
-            f.adapter FinalDestination::FaradayAdapter
-          end
+          .new { |f| f.adapter FinalDestination::FaradayAdapter }
           .run_request(verb, request_uri.to_s, body.presence, final_headers(verb))
 
       if expects.present? && expects.exclude?(response.status)

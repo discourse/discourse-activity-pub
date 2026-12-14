@@ -5,8 +5,6 @@ module DiscourseActivityPub
     include JsonLd
     include HasErrors
 
-    TIMEOUT = 30
-
     attr_reader :domain
     attr_accessor :auth_id, :state
 
@@ -114,9 +112,7 @@ module DiscourseActivityPub
       begin
         response =
           Faraday
-            .new(request: { read_timeout: TIMEOUT, write_timeout: TIMEOUT }) do |f|
-              f.adapter FinalDestination::FaradayAdapter
-            end
+            .new { |f| f.adapter FinalDestination::FaradayAdapter }
             .run_request(verb, request_uri.to_s, body&.to_json, request_headers)
       rescue Faraday::Error => e
         add_error(e.message)
