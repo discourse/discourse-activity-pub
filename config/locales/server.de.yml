@@ -87,6 +87,7 @@ de:
         activity_host_must_match_object_host: "Der Aktivitätshost muss mit dem Objekthost übereinstimmen"
         signed_actor_must_match_activity_actor: "Der signierende Actor muss mit dem Actor der Aktivität übereinstimmen"
         attributed_to_must_match_actor: "Die Objektzuordnung muss mit dem Actor der Aktivität übereinstimmen"
+        attributed_to_cannot_be_local_actor: "Die Urheberschaft des Objekts darf kein lokaler Akteur sein"
         actor_must_own_object: "Der Actor der Aktivität muss Eigentümer des Objekts sein"
         cant_find_post: "Beitrag kann nicht gefunden werden"
         post_is_deleted: "Beitrag gelöscht"
@@ -158,6 +159,8 @@ de:
         actor_cant_be_restored: "Actor kann nicht wiederhergestellt werden"
       warning:
         cant_create_model_for_actor_type: "Es kann kein Modell für %{actor_type} %{actor_id} erstellt werden"
+        cant_create_user_for_local_actor: "Für den lokalen Akteur %{actor_id} kann kein Benutzer erstellt werden"
+        cant_create_user_for_unauthenticated_linked_actor: "Für den nicht authentifizierten verknüpften Akteur %{actor_id} kann kein Benutzer erstellt werden"
         cant_create_actor_for_model_type: "Es kann kein Actor für %{model_type} %{model_id} erstellt werden"
         not_allowed_to_create_actor_for_model: "Es ist nicht erlaubt, einen Actor für %{model_id} zu erstellen"
         no_options: "Keine Optionen an ActorHandler übergeben"
