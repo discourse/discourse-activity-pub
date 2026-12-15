@@ -119,7 +119,7 @@ module DiscourseActivityPub
           ) do |http|
             http.send_request(verb.to_s.upcase, uri.request_uri, body&.to_json, request_headers)
           end
-      rescue *FinalDestination::REQUEST_ERRORS => e
+      rescue FinalDestination::RequestError => e
         add_error(e.class.name)
       end
 

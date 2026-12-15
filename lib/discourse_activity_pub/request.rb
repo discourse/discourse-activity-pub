@@ -76,7 +76,7 @@ module DiscourseActivityPub
       end
 
       response
-    rescue UnexpectedResponseError, *FinalDestination::REQUEST_ERRORS => e
+    rescue UnexpectedResponseError, FinalDestination::RequestError => e
       DiscourseActivityPub::Logger.warn(
         I18n.t(
           "discourse_activity_pub.request.error.request_to_failed",
