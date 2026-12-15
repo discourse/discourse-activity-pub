@@ -87,6 +87,7 @@ fr:
         activity_host_must_match_object_host: "L'hôte de l'activité doit correspondre à l'hôte de l'objet"
         signed_actor_must_match_activity_actor: "L'acteur signataire doit correspondre à l'acteur de l'activité"
         attributed_to_must_match_actor: "L'attribution de l'objet doit correspondre à l'acteur de l'activité"
+        attributed_to_cannot_be_local_actor: "L'attribution de l'objet ne peut pas être un acteur local"
         actor_must_own_object: "L'acteur de l'activité doit être propriétaire de l'objet"
         cant_find_post: "Impossible de trouver la publication"
         post_is_deleted: "La publication est supprimée"
@@ -158,6 +159,8 @@ fr:
         actor_cant_be_restored: "L'acteur ne peut pas être restauré"
       warning:
         cant_create_model_for_actor_type: "Impossible de créer un modèle pour %{actor_type} %{actor_id}"
+        cant_create_user_for_local_actor: "Impossible de créer un utilisateur pour l'acteur local %{actor_id}"
+        cant_create_user_for_unauthenticated_linked_actor: "Impossible de créer un utilisateur pour l'acteur lié non authentifié %{actor_id}"
         cant_create_actor_for_model_type: "Impossible de créer un acteur pour %{model_type} %{model_id}"
         not_allowed_to_create_actor_for_model: "Il n'est pas permis de créer un acteur pour %{model_id}"
         no_options: "Aucune option transmise à ActorHandler"

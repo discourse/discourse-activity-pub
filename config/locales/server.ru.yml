@@ -85,6 +85,10 @@ ru:
         cannot_reply_to_deleted_post: "Невозможно создать объект в ответ на удаленную публикацию"
         undo_actor_must_match_object_actor: "Актор отмены должен совпадать с актором объекта"
         activity_host_must_match_object_host: "Хост активности должен совпадать с хостом объекта"
+        signed_actor_must_match_activity_actor: "Актор подписи должен совпадать с актором активности"
+        attributed_to_must_match_actor: "Авторство объекта должно совпадать с актором активности"
+        attributed_to_cannot_be_local_actor: "Автором объекта не может быть локальный актор"
+        actor_must_own_object: "Актор активности должен быть владельцем объекта"
         cant_find_post: "Не удалось найти публикацию"
         post_is_deleted: "Публикация удалена"
         full_topic_not_enabled: "Тип публикации «Вся тема» не включен"
@@ -147,6 +151,7 @@ ru:
         model_not_found: "Модель не найдена"
         target_actor_not_found: "Целевой актор не найден"
         not_following_target_actor: "Актор не подписан на целевого актора"
+        cant_follow_target_actor: "Актор не может подписаться на целевого актора"
         username_required: Для создания актора требуется имя пользователя ActivityPub.
         full_topic_must_be_public: "Тип публикации «Вся тема» требует, чтобы публикации были публичными."
         user_not_authorized: "Пользователь не авторизован"
@@ -154,6 +159,8 @@ ru:
         actor_cant_be_restored: "Восстановление актора невозможно"
       warning:
         cant_create_model_for_actor_type: "Не удалось создать модель для актора «%{actor_type}» (%{actor_id})"
+        cant_create_user_for_local_actor: "Нельзя создать пользователя для локального актора %{actor_id}"
+        cant_create_user_for_unauthenticated_linked_actor: "Нельзя создать пользователя для неаутентифицированного связанного актора %{actor_id}"
         cant_create_actor_for_model_type: "Не удалось создать актор для модели «%{model_type}» (%{model_id})"
         not_allowed_to_create_actor_for_model: "Создание актора для модели %{model_id} не разрешено"
         no_options: "В ActorHandler не были переданы параметры"
