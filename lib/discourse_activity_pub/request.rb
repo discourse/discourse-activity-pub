@@ -17,16 +17,6 @@ module DiscourseActivityPub
     class UnexpectedResponseError < StandardError
     end
 
-    module UnchangedQueryEncoder
-      def self.encode(params)
-        params["query"]
-      end
-
-      def self.decode(query)
-        { "query" => query }
-      end
-    end
-
     attr_accessor :uri, :headers, :body, :expects, :allowed_errors
     attr_writer :actor
 
@@ -71,25 +61,28 @@ module DiscourseActivityPub
       request_uri = safe_request_uri
       return unless request_uri
 
+      uri = ::URI.parse(request_uri.to_s)
       response =
-        Faraday
-          .new(request: { params_encoder: UnchangedQueryEncoder }) do |f|
-            f.adapter FinalDestination::FaradayAdapter
-          end
-          .run_request(verb, request_uri.to_s, body.presence, final_headers(verb))
+        FinalDestination::HTTP.start(
+          uri.hostname,
+          uri.port,
+          use_ssl: uri.is_a?(::URI::HTTPS),
+        ) do |http|
+          http.send_request(verb.to_s.upcase, uri.request_uri, body.presence, final_headers(verb))
+        end
 
-      if expects.present? && expects.exclude?(response.status)
-        raise UnexpectedResponseError.new(response.body.to_s[0..200])
+      if expects.present? && expects.exclude?(response.code.to_i)
+        raise UnexpectedResponseError.new("HTTP #{response.code}")
       end
 
       response
-    rescue Faraday::Error, UnexpectedResponseError => e
+    rescue UnexpectedResponseError, *FinalDestination::REQUEST_ERRORS => e
       DiscourseActivityPub::Logger.warn(
         I18n.t(
           "discourse_activity_pub.request.error.request_to_failed",
           method: verb.upcase,
-          uri: uri.to_s,
-          message: e.message,
+          uri: uri.origin,
+          message: e.is_a?(UnexpectedResponseError) ? e.message : e.class.name,
         ),
       )
       # TODO (future): selectively raise expectation failures, e.g. to Deliver job.
@@ -182,11 +175,11 @@ module DiscourseActivityPub
     end
 
     def redirect_response?(response)
-      response && REDIRECT_CODES.include?(response.status)
+      response && REDIRECT_CODES.include?(response.code.to_i)
     end
 
     def follow_redirect(response)
-      location = response.headers["Location"] || response.headers["location"]
+      location = response["location"]
       return false if location.blank?
 
       @uri = uri.join(location)

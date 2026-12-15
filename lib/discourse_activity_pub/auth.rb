@@ -110,19 +110,24 @@ module DiscourseActivityPub
       return false unless request_uri
 
       begin
+        uri = ::URI.parse(request_uri.to_s)
         response =
-          Faraday
-            .new { |f| f.adapter FinalDestination::FaradayAdapter }
-            .run_request(verb, request_uri.to_s, body&.to_json, request_headers)
-      rescue Faraday::Error => e
-        add_error(e.message)
+          FinalDestination::HTTP.start(
+            uri.hostname,
+            uri.port,
+            use_ssl: uri.is_a?(::URI::HTTPS),
+          ) do |http|
+            http.send_request(verb.to_s.upcase, uri.request_uri, body&.to_json, request_headers)
+          end
+      rescue *FinalDestination::REQUEST_ERRORS => e
+        add_error(e.class.name)
       end
 
       if response&.body && raw = parse_json_ld(response.body)
         body_hash = raw.with_indifferent_access if raw.is_a?(Hash)
       end
 
-      if ![200, 201, 202].include?(response&.status)
+      if ![200, 201, 202].include?(response&.code&.to_i)
         if body_hash
           errors = [
             body_hash[:error],
