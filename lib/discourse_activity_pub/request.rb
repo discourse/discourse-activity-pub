@@ -8,14 +8,16 @@ module DiscourseActivityPub
     REDIRECT_CODES = [301, 302, 307, 308]
     ALLOWED_ERRORS = [410]
 
-    TIMEOUT = 60
     MAX_REDIRECTS = 3
     REQUEST_TARGET_HEADER = "(request-target)"
     CREATED_HEADER = "(created)"
     EXPIRES_HEADER = "(expires)"
     SIGNATURE_ALGORITHM = "hs2019"
 
-    attr_accessor :uri, :headers, :body, :expects, :middlewares, :allowed_errors
+    class UnexpectedResponseError < StandardError
+    end
+
+    attr_accessor :uri, :headers, :body, :expects, :allowed_errors
     attr_writer :actor
 
     def initialize(actor_id: nil, uri: "", headers: {}, body: nil, allowed_errors: [])
@@ -59,28 +61,28 @@ module DiscourseActivityPub
       request_uri = safe_request_uri
       return unless request_uri
 
-      options = { headers: final_headers(verb) }
+      uri = ::URI.parse(request_uri.to_s)
+      response =
+        FinalDestination::HTTP.start(
+          uri.hostname,
+          uri.port,
+          use_ssl: uri.is_a?(::URI::HTTPS),
+        ) do |http|
+          http.send_request(verb.to_s.upcase, uri.request_uri, body.presence, final_headers(verb))
+        end
 
-      options[:middlewares] = middlewares if middlewares.present?
-      options[:body] = body if body.present?
-      options[:read_timeout] = TIMEOUT
-      options[:write_timeout] = TIMEOUT
-      options[:ssl_verify_peer_host] = uri.host
-
-      response = Excon.send(verb, request_uri.to_s, options)
-
-      if expects.present? && expects.exclude?(response.status)
-        raise Excon::Error.new(response.body.to_s[0..200])
+      if expects.present? && expects.exclude?(response.code.to_i)
+        raise UnexpectedResponseError.new("HTTP #{response.code}")
       end
 
       response
-    rescue Excon::Error => e
+    rescue UnexpectedResponseError, FinalDestination::RequestError => e
       DiscourseActivityPub::Logger.warn(
         I18n.t(
           "discourse_activity_pub.request.error.request_to_failed",
           method: verb.upcase,
-          uri: uri.to_s,
-          message: e.message,
+          uri: uri.origin,
+          message: e.is_a?(UnexpectedResponseError) ? e.message : e.class.name,
         ),
       )
       # TODO (future): selectively raise expectation failures, e.g. to Deliver job.
@@ -173,11 +175,11 @@ module DiscourseActivityPub
     end
 
     def redirect_response?(response)
-      response && REDIRECT_CODES.include?(response.status)
+      response && REDIRECT_CODES.include?(response.code.to_i)
     end
 
     def follow_redirect(response)
-      location = response.headers["Location"] || response.headers["location"]
+      location = response["location"]
       return false if location.blank?
 
       @uri = uri.join(location)
@@ -193,11 +195,7 @@ module DiscourseActivityPub
       resolved_ip = FinalDestination::SSRFDetector.lookup_and_filter_ips(uri.host).first
       return if resolved_ip.blank? || disallowed_ip?(resolved_ip)
 
-      safe_uri = uri.dup
-
-      safe_uri.host = resolved_ip unless Rails.env.test?
-
-      safe_uri
+      uri
     rescue FinalDestination::SSRFDetector::DisallowedIpError,
            FinalDestination::SSRFDetector::LookupFailedError,
            IPAddr::InvalidAddressError,

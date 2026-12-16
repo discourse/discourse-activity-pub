@@ -37,8 +37,9 @@ RSpec.describe DiscourseActivityPub::Request do
       it "signs requests as the actor" do
         signature =
           build_signature(actor: actor, path: DiscourseActivityPub::URI.parse(target.ap_id).path)
-        Excon.expects(:get).with { |url, options| options[:headers]["Signature"] == signature }.once
+        stub = stub_request(:get, target.ap_id).with(headers: { "Signature" => signature })
         perform(actor_id: actor.id)
+        expect(stub).to have_been_requested.once
       end
     end
 
@@ -47,62 +48,66 @@ RSpec.describe DiscourseActivityPub::Request do
         actor = DiscourseActivityPubActor.application
         signature =
           build_signature(actor: actor, path: DiscourseActivityPub::URI.parse(target.ap_id).path)
-        Excon.expects(:get).with { |url, options| options[:headers]["Signature"] == signature }.once
+        stub = stub_request(:get, target.ap_id).with(headers: { "Signature" => signature })
         perform
+        expect(stub).to have_been_requested.once
       end
     end
+  end
+
+  it "sends the query string unchanged" do
+    url = "https://remote.com/u/angus/outbox?page=2&page=1&min_id=5&q=a%20b&flag"
+    request = stub_request(:get, url)
+
+    described_class.new(uri: url).perform(:get)
+
+    expect(request).to have_been_requested.once
+  end
+
+  it "sends a URL without a query string unchanged" do
+    url = "https://remote.com/u/angus"
+    request = stub_request(:get, url)
+
+    described_class.new(uri: url).perform(:get)
+
+    expect(request).to have_been_requested.once
   end
 
   describe "#expects" do
     context "with an unsafe destination" do
       it "does not perform the request" do
-        Excon.expects(:get).never
-
         request = described_class.new(uri: "https://127.0.0.1/admin")
         expect(request.perform(:get)).to eq(nil)
-      end
-    end
-
-    context "with a safe destination" do
-      it "performs the request against the resolved IP outside test mode" do
-        Rails.env.stubs(:test?).returns(false)
-        FinalDestination::SSRFDetector
-          .expects(:lookup_and_filter_ips)
-          .with("success.com")
-          .returns(["93.184.216.34"])
-
-        response = Excon::Response.new(body: { success: "OK" }.to_s, status: 200)
-        Excon
-          .expects(:get)
-          .with do |url, options|
-            url == "https://93.184.216.34/path" && options[:headers]["Host"] == "success.com" &&
-              options[:ssl_verify_peer_host] == "success.com"
-          end
-          .returns(response)
-
-        request = described_class.new(uri: "https://success.com/path")
-        expect(request.perform(:get)).to eq(response)
+        expect(a_request(:get, "https://127.0.0.1/admin")).not_to have_been_made
       end
     end
 
     context "with no expectation" do
       it "returns the response" do
-        response = Excon::Response.new(body: { error: "Request failed" }.to_s, status: 401)
-        Excon.expects(:get).returns(response)
+        stub_request(:get, "https://success.com").to_return(
+          status: 401,
+          body: { error: "Request failed" }.to_s,
+        )
 
         request = described_class.new(uri: "https://success.com")
-        expect(request.perform(:get)).to eq(response)
+        response = request.perform(:get)
+        expect(response.code.to_i).to eq(401)
+        expect(response.body).to eq({ error: "Request failed" }.to_s)
       end
     end
 
     context "with a succesful expectation" do
       it "returns the response" do
-        response = Excon::Response.new(body: { success: "OK" }.to_s, status: 200)
-        Excon.expects(:get).returns(response)
+        stub_request(:get, "https://success.com").to_return(
+          status: 200,
+          body: { success: "OK" }.to_s,
+        )
 
         request = described_class.new(uri: "https://success.com")
         request.expects = described_class::SUCCESS_CODES
-        expect(request.perform(:get)).to eq(response)
+        response = request.perform(:get)
+        expect(response.code.to_i).to eq(200)
+        expect(response.body).to eq({ success: "OK" }.to_s)
       end
     end
 
@@ -113,7 +118,7 @@ RSpec.describe DiscourseActivityPub::Request do
       after { teardown_logging }
 
       def perform_failed_request(response_body: response_body_error)
-        Excon.expects(:get).returns(Excon::Response.new(body: response_body, status: 401))
+        stub_request(:get, "https://fail.com").to_return(status: 401, body: response_body)
         request = described_class.new(uri: "https://fail.com")
         request.expects = described_class::SUCCESS_CODES
         request.perform(:get)
@@ -123,28 +128,21 @@ RSpec.describe DiscourseActivityPub::Request do
         expect(perform_failed_request).to eq(nil)
       end
 
-      it "logs the request response" do
+      it "logs the response status" do
         perform_failed_request
         expect(@fake_logger.warnings.first).to match(
           I18n.t(
             "discourse_activity_pub.request.error.request_to_failed",
             method: "GET",
             uri: "https://fail.com",
-            message: response_body_error,
+            message: "HTTP 401",
           ),
         )
       end
 
-      it "truncates a long response body in logged message" do
-        perform_failed_request(response_body: "#{"a" * 300}")
-        expect(@fake_logger.warnings.first).to match(
-          I18n.t(
-            "discourse_activity_pub.request.error.request_to_failed",
-            method: "GET",
-            uri: "https://fail.com",
-            message: "#{"a" * 200}",
-          ),
-        )
+      it "omits the response body from the log" do
+        perform_failed_request(response_body: "private content")
+        expect(@fake_logger.warnings.first).not_to include("private content")
       end
     end
   end
@@ -237,22 +235,16 @@ RSpec.describe DiscourseActivityPub::Request do
           .with("remote.com")
           .returns(["93.184.216.34"])
 
-        Excon
-          .expects(:get)
-          .with { |url, _options| url == object[:id] }
-          .returns(
-            Excon::Response.new(
-              status: 302,
-              body: "",
-              headers: {
-                "Location" => "https://127.0.0.1/admin",
-              },
-            ),
-          )
-          .once
-        Excon.expects(:get).with { |url, _options| url == "https://127.0.0.1/admin" }.never
+        stub_request(:get, object[:id]).to_return(
+          status: 302,
+          body: "",
+          headers: {
+            "Location" => "https://127.0.0.1/admin",
+          },
+        )
 
         expect(described_class.get_json_ld(uri: object[:id])).to eq(nil)
+        expect(a_request(:get, "https://127.0.0.1/admin")).not_to have_been_made
       end
     end
   end
@@ -320,10 +312,9 @@ RSpec.describe DiscourseActivityPub::Request do
 
     context "with an unsafe destination" do
       it "does not perform the request" do
-        Excon.expects(:post).never
-
         result = described_class.post_json_ld(uri: "https://127.0.0.1/inbox", body: accept_json)
         expect(result).to eq(false)
+        expect(a_request(:post, "https://127.0.0.1/inbox")).not_to have_been_made
       end
     end
   end
