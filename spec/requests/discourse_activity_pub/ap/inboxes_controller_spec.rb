@@ -897,7 +897,7 @@ RSpec.describe DiscourseActivityPub::AP::InboxesController do
         context "with an actor keyId on an allowed internal host" do
           before do
             setup_logging
-            SiteSetting.allowed_internal_hosts = "127.0.0.1"
+            GlobalSetting.stubs(:allowed_internal_hosts).returns("127.0.0.1")
           end
 
           after { teardown_logging }
