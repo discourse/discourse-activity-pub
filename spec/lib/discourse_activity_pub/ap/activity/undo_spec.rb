@@ -119,6 +119,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Undo do
             setup_logging
             perform_process(json)
           end
+
           after { teardown_logging }
 
           it "logs a warning" do

@@ -7,36 +7,6 @@ RSpec.describe DiscourseActivityPub::AP::CollectionsController do
 
   before { SiteSetting.activity_pub_require_signed_requests = false }
 
-  context "without a valid collection" do
-    before { setup_logging }
-    after { teardown_logging }
-
-    it "returns a not found error" do
-      get_object(collection, url: "/ap/collection/56")
-      expect_request_error(response, "not_found", 404)
-    end
-  end
-
-  context "without a publicly available topic" do
-    fab!(:staff_category) do
-      Fabricate(:category).tap do |staff_category|
-        staff_category.set_permissions(staff: :full)
-        staff_category.save!
-      end
-    end
-
-    before do
-      collection.model.update(category: staff_category)
-      setup_logging
-    end
-    after { teardown_logging }
-
-    it "returns a not available error" do
-      get_object(collection)
-      expect_request_error(response, "not_available", 401)
-    end
-  end
-
   describe "#show" do
     it "returns collection json" do
       get_object(collection)
@@ -103,6 +73,37 @@ RSpec.describe DiscourseActivityPub::AP::CollectionsController do
 
         post2.unhide!
         expect(DiscourseActivityPubObject.unscoped.find(note2.id)).not_to be_tombstoned
+      end
+    end
+
+    context "without a valid collection" do
+      before { setup_logging }
+      after { teardown_logging }
+
+      it "returns a not found error" do
+        get_object(collection, url: "/ap/collection/56")
+        expect_request_error(response, "not_found", 404)
+      end
+    end
+
+    context "without a publicly available topic" do
+      fab!(:staff_category) do
+        Fabricate(:category).tap do |staff_category|
+          staff_category.set_permissions(staff: :full)
+          staff_category.save!
+        end
+      end
+
+      before do
+        collection.model.update(category: staff_category)
+        setup_logging
+      end
+
+      after { teardown_logging }
+
+      it "returns a not available error" do
+        get_object(collection)
+        expect_request_error(response, "not_available", 401)
       end
     end
   end

@@ -29,7 +29,7 @@ RSpec.describe TopicsController do
 
     context "without a logged in user" do
       context "without activity pub enabled" do
-        it "works" do
+        it "responds with the topic" do
           get "/t/#{topic.id}.json"
           expect(response.status).to eq(200)
         end
@@ -80,7 +80,7 @@ RSpec.describe TopicsController do
       before { sign_in(user) }
 
       context "without activity pub enabled" do
-        it "works" do
+        it "responds with the topic" do
           get "/t/#{topic.id}.json"
           expect(response.status).to eq(200)
         end

@@ -92,6 +92,7 @@ RSpec.describe DiscourseActivityPub::AP::Object do
             SiteSetting.activity_pub_verbose_logging = true
             setup_logging
           end
+
           after { teardown_logging }
 
           it "logs the right warning" do
@@ -112,6 +113,7 @@ RSpec.describe DiscourseActivityPub::AP::Object do
           SiteSetting.activity_pub_verbose_logging = true
           setup_logging
         end
+
         after { teardown_logging }
 
         it "logs the right warning" do

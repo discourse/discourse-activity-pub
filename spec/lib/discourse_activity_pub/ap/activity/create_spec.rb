@@ -335,6 +335,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Create do
             cc: [DiscourseActivityPub::JsonLd.public_collection_id],
           )
         end
+
         before do
           Fabricate(
             :discourse_activity_pub_follow,

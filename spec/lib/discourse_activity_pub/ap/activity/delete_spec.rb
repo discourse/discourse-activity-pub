@@ -115,6 +115,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Delete do
           setup_logging
           stub_object_request(actor_json, body: tombstone_json.to_json, status: 410)
         end
+
         after { teardown_logging }
 
         it "creates an activity" do
@@ -308,7 +309,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Delete do
             model: user,
           )
 
-          it "works" do
+          it "stores the activity and tombstones the actor" do
             perform_process(activity_json)
             expect(DiscourseActivityPubActivity.exists?(ap_id: activity_json[:id])).to be(true)
             expect(actor.reload.ap_type).to eq("Tombstone")
@@ -334,6 +335,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Delete do
         setup_logging
         toggle_activity_pub(category)
       end
+
       after { teardown_logging }
 
       it "does not create an activity" do

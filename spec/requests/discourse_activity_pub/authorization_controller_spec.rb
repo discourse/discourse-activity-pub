@@ -417,6 +417,7 @@ RSpec.describe DiscourseActivityPub::AuthorizationController do
 
             context "with a staged user with an actor with the returned actor id" do
               let!(:user2) { Fabricate(:user, staged: true) }
+
               before do
                 actor.model = user2
                 actor.save!
