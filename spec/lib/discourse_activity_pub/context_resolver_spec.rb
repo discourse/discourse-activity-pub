@@ -10,7 +10,7 @@ RSpec.describe DiscourseActivityPub::ContextResolver do
         described_class.perform(object)
       end
 
-      it "succeeds" do
+      it "reports success" do
         resolver = described_class.new(object)
         resolver.perform
         expect(resolver.success?).to be_truthy
@@ -96,7 +96,7 @@ RSpec.describe DiscourseActivityPub::ContextResolver do
             ).to be_truthy
           end
 
-          it "succeeds" do
+          it "reports success" do
             resolver = described_class.new(object)
             resolver.perform
             expect(resolver.success?).to be_truthy

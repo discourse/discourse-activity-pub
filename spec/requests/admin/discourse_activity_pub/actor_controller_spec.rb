@@ -347,6 +347,7 @@ RSpec.describe Admin::DiscourseActivityPub::ActorController do
       Jobs.run_immediately!
       freeze_time
     end
+
     after { unfreeze_time }
 
     context "when the actor cant be found" do

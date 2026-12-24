@@ -204,7 +204,7 @@ RSpec.describe DiscourseActivityPubActivity do
     context "with accept activity" do
       let(:accept_activity) { Fabricate(:discourse_activity_pub_activity_accept, actor: actor) }
 
-      it "works" do
+      it "sets the published time" do
         accept_activity.before_deliver
         expect(accept_activity.published_at.to_i).to eq_time(Time.now.utc.to_i)
       end

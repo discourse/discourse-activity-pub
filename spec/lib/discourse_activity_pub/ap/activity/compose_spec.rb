@@ -37,7 +37,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Compose do
         topic.create_activity_pub_collection!
       end
 
-      it "works" do
+      it "updates the post content" do
         process_json(activity_json)
         expect(post.reload.raw).to eq(object_json[:content])
       end
@@ -76,6 +76,7 @@ RSpec.describe DiscourseActivityPub::AP::Activity::Compose do
         toggle_activity_pub(category, publication_type: "first_post")
         process_json(activity_json)
       end
+
       after { teardown_logging }
 
       it "doesn't work" do

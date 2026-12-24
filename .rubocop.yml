@@ -4,3 +4,6 @@ inherit_gem:
 Discourse/Plugins/CallRequiresPlugin:
   Exclude:
     - app/controllers/concerns/**/*
+
+Discourse/RequestSpecStructure:
+  Enabled: true

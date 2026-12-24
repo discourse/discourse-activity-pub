@@ -106,6 +106,7 @@ RSpec.describe Jobs::DiscourseActivityPub::Deliver do
         expect_delivery(result: true)
         setup_logging
       end
+
       after { teardown_logging }
 
       it "does not retry" do
@@ -142,6 +143,7 @@ RSpec.describe Jobs::DiscourseActivityPub::Deliver do
         expect_delivery(result: false)
         setup_logging
       end
+
       after { teardown_logging }
 
       it "enqueues retries" do
