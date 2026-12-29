@@ -13,9 +13,9 @@ RSpec.describe Topic do
   fab!(:topic1) { Fabricate(:topic, user: user1, category: category1, created_at: 4.hours.ago) }
   fab!(:topic2) { Fabricate(:topic, user: user2, category: category1, created_at: 2.days.ago) }
   fab!(:topic3) { Fabricate(:topic, user: user1, category: category2, created_at: 2.days.ago) }
-  let!(:post1) { Fabricate(:post, topic: topic1) }
-  let!(:post2) { Fabricate(:post, topic: topic1) }
-  let!(:post3) { Fabricate(:post, topic: topic1) }
+  let!(:post1) { Fabricate(:post, topic: topic1, raw: "First post", created_at: 3.hours.ago) }
+  let!(:post2) { Fabricate(:post, topic: topic1, raw: "Second post", created_at: 2.hours.ago) }
+  let!(:post3) { Fabricate(:post, topic: topic1, raw: "Third post", created_at: 1.hour.ago) }
 
   describe "#activity_pub_enabled" do
     context "with activity pub plugin enabled" do
