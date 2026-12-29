@@ -549,13 +549,13 @@ RSpec.describe Post do
 
       context "with a whisper" do
         before do
-          post.post_type = Post.types[:whisper]
-          post.save!
+          reply.post_type = Post.types[:whisper]
+          reply.save!
         end
 
         it "does nothing" do
-          expect(post.perform_activity_pub_activity(:create)).to eq(false)
-          expect(post.reload.activity_pub_object.present?).to eq(false)
+          expect(reply.perform_activity_pub_activity(:create)).to eq(false)
+          expect(reply.reload.activity_pub_object.present?).to eq(false)
         end
       end
     end
