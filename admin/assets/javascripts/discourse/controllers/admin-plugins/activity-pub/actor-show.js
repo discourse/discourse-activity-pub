@@ -2,6 +2,8 @@ import { tracked } from "@glimmer/tracking";
 import Controller from "@ember/controller";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import { trustHTML } from "@ember/template";
+import { escapeExpression } from "discourse/lib/utilities";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
 import { updateSiteActor } from "../../../lib/activity-pub-utilities";
@@ -91,13 +93,12 @@ export default class AdminPluginsActivityPubActorShow extends Controller {
       title: i18n("admin.discourse_activity_pub.actor.delete.confirm.title", {
         actor: this.actor.handle,
       }),
-      message: i18n(
-        "admin.discourse_activity_pub.actor.delete.confirm.message",
-        {
-          actor: this.actor.handle,
-          model: this.actor.model.name,
-          model_type: this.actor.model_type,
-        }
+      message: trustHTML(
+        i18n("admin.discourse_activity_pub.actor.delete.confirm.message", {
+          actor: escapeExpression(this.actor.handle),
+          model: escapeExpression(this.actor.model.name),
+          model_type: escapeExpression(this.actor.model_type),
+        })
       ),
       didConfirm: async () => {
         this.loading = true;

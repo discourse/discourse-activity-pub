@@ -2,7 +2,9 @@ import Component from "@glimmer/component";
 import { inject as controller } from "@ember/controller";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
+import { trustHTML } from "@ember/template";
 import DButton from "discourse/components/d-button";
+import { escapeExpression } from "discourse/lib/utilities";
 import { i18n } from "discourse-i18n";
 import {
   removeSiteActor,
@@ -63,13 +65,12 @@ export default class ActivityPubActorAdminRow extends Component {
       title: i18n("admin.discourse_activity_pub.actor.destroy.confirm.title", {
         actor: this.actor.handle,
       }),
-      message: i18n(
-        "admin.discourse_activity_pub.actor.destroy.confirm.message",
-        {
-          actor: this.actor.handle,
-          model: this.actor.model.name,
-          model_type: this.actor.model_type,
-        }
+      message: trustHTML(
+        i18n("admin.discourse_activity_pub.actor.destroy.confirm.message", {
+          actor: escapeExpression(this.actor.handle),
+          model: escapeExpression(this.actor.model.name),
+          model_type: escapeExpression(this.actor.model_type),
+        })
       ),
       confirmButtonLabel: "admin.discourse_activity_pub.actor.destroy.label",
       didConfirm: async () => {
